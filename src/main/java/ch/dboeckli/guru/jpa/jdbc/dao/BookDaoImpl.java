@@ -2,17 +2,15 @@ package ch.dboeckli.guru.jpa.jdbc.dao;
 
 import ch.dboeckli.guru.jpa.jdbc.domain.Book;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
-import java.sql.*;
-
-import static ch.dboeckli.guru.jpa.jdbc.dao.ConnectionHandler.closeConnection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
 
 @Component
 @RequiredArgsConstructor
-@Slf4j
 public class BookDaoImpl implements BookDao {
 
     private final DataSource dataSource;
@@ -21,149 +19,59 @@ public class BookDaoImpl implements BookDao {
 
     @Override
     public Book getById(Long id) {
-        Connection connection = null;
-        PreparedStatement statement = null;
-        ResultSet resultSet = null;
-        try {
-            connection = dataSource.getConnection();
-            statement = connection
-                .prepareStatement("SELECT id, isbn, publisher, title, author_id FROM book where id = ?");
-            statement.setLong(1, id);
-            resultSet = statement.executeQuery();
-            if (resultSet.next()) {
-                return getBookFromRS(resultSet);
-            }
-        }
-        catch (SQLException e) {
-            log.error("Error while retrieving book by ID: {}", e.getMessage(), e);
-            return null;
-        }
-        finally {
-            closeConnection(resultSet, statement, connection);
-        }
-        return null;
+        return JdbcSupport.queryForObject(dataSource,
+                "SELECT id, isbn, publisher, title, author_id FROM book where id = ?",
+                statement -> statement.setLong(1, id), this::getBookFromRS, "Error while retrieving book by ID");
     }
 
     @Override
     public Book findBookByTitle(String title) {
-        Connection connection = null;
-        PreparedStatement statement = null;
-        ResultSet resultSet = null;
-        try {
-            connection = dataSource.getConnection();
-            statement = connection
-                .prepareStatement("SELECT id, isbn, publisher, title, author_id FROM book where title = ?");
-            statement.setString(1, title);
-            resultSet = statement.executeQuery();
-
-            if (resultSet.next()) {
-                return getBookFromRS(resultSet);
-            }
-        }
-        catch (SQLException e) {
-            log.error("Error while retrieving book by Title: {}", e.getMessage(), e);
-            return null;
-        }
-        finally {
-            closeConnection(resultSet, statement, connection);
-        }
-        return null;
+        return JdbcSupport.queryForObject(dataSource,
+                "SELECT id, isbn, publisher, title, author_id FROM book where title = ?",
+                statement -> statement.setString(1, title), this::getBookFromRS,
+                "Error while retrieving book by Title");
     }
 
     @Override
     public Book saveNewBook(Book book) {
-        Connection connection = null;
-        PreparedStatement statement = null;
-        ResultSet resultSet = null;
-
-        try {
-            connection = dataSource.getConnection();
-            statement = connection.prepareStatement(
-                    "INSERT INTO book (isbn, publisher, title, author_id) VALUES (?, ?, ?, ?)",
-                    Statement.RETURN_GENERATED_KEYS);
-            statement.setString(1, book.getIsbn());
-            statement.setString(2, book.getPublisher());
-            statement.setString(3, book.getTitle());
-            if (book.getAuthorId() != null) {
-                statement.setLong(4, book.getAuthorId().getId());
-            }
-            else {
-                statement.setNull(4, Types.BIGINT);
-            }
-            statement.execute();
-
-            int affectedRows = statement.executeUpdate();
-            if (affectedRows == 0) {
-                throw new SQLException("Creating book failed, no rows affected.");
-            }
-
-            resultSet = statement.getGeneratedKeys();
-            if (resultSet.next()) {
-                Long generatedId = resultSet.getLong(1);
-                return this.getById(generatedId);
-            }
-            else {
-                throw new SQLException("Creating book failed, no ID obtained.");
-            }
-        }
-        catch (SQLException e) {
-            log.error("Error while creating book: {}", e.getMessage(), e);
-            return null;
-        }
-        finally {
-            closeConnection(resultSet, statement, connection);
-        }
+        Long id = JdbcSupport.insertAndReturnId(dataSource,
+                "INSERT INTO book (isbn, publisher, title, author_id) VALUES (?, ?, ?, ?)", statement -> {
+                    statement.setString(1, book.getIsbn());
+                    statement.setString(2, book.getPublisher());
+                    statement.setString(3, book.getTitle());
+                    if (book.getAuthorId() != null) {
+                        statement.setLong(4, book.getAuthorId().getId());
+                    }
+                    else {
+                        statement.setNull(4, Types.BIGINT);
+                    }
+                }, "Creating book failed, no rows affected.", "Creating book failed, no ID obtained.",
+                "Error while creating book");
+        return id == null ? null : this.getById(id);
     }
 
     @Override
     public Book updateBook(Book book) {
-        Connection connection = null;
-        PreparedStatement statement = null;
-        ResultSet resultSet = null;
-
-        try {
-            connection = dataSource.getConnection();
-            statement = connection
-                .prepareStatement("UPDATE book set isbn = ?, publisher = ?, title = ?, author_id = ? where id = ?");
-            statement.setString(1, book.getIsbn());
-            statement.setString(2, book.getPublisher());
-            statement.setString(3, book.getTitle());
-            if (book.getAuthorId() != null) {
-                statement.setLong(4, book.getAuthorId().getId());
-            }
-            else {
-                statement.setNull(4, Types.BIGINT);
-            }
-            statement.setLong(5, book.getId());
-            statement.execute();
-        }
-        catch (SQLException e) {
-            log.error("Error while updating book: {}", e.getMessage(), e);
-            return null;
-        }
-        finally {
-            closeConnection(resultSet, statement, connection);
-        }
-        return getById(book.getId());
+        JdbcSupport.execute(dataSource,
+                "UPDATE book set isbn = ?, publisher = ?, title = ?, author_id = ? where id = ?", statement -> {
+                    statement.setString(1, book.getIsbn());
+                    statement.setString(2, book.getPublisher());
+                    statement.setString(3, book.getTitle());
+                    if (book.getAuthorId() != null) {
+                        statement.setLong(4, book.getAuthorId().getId());
+                    }
+                    else {
+                        statement.setNull(4, Types.BIGINT);
+                    }
+                    statement.setLong(5, book.getId());
+                }, "Error while updating book");
+        return this.getById(book.getId());
     }
 
     @Override
     public void deleteBookById(Long id) {
-        Connection connection = null;
-        PreparedStatement statement = null;
-
-        try {
-            connection = dataSource.getConnection();
-            statement = connection.prepareStatement("DELETE from book where id = ?");
-            statement.setLong(1, id);
-            statement.execute();
-        }
-        catch (SQLException ex) {
-            log.error("Error while deleting book: {}", ex.getMessage(), ex);
-        }
-        finally {
-            closeConnection(null, statement, connection);
-        }
+        JdbcSupport.execute(dataSource, "DELETE from book where id = ?", statement -> statement.setLong(1, id),
+                "Error while deleting book");
     }
 
     private Book getBookFromRS(ResultSet resultSet) throws SQLException {
