@@ -57,8 +57,8 @@ class BookTest {
         Book book = new Book("Book 1", "ISBN1", "Publisher 1");
         book.setId(1L);
 
-        assertNotEquals(book, null);
-        assertNotEquals(book, "not a book");
+        assertNotEquals(null, book);
+        assertNotEquals("not a book", book);
     }
 
     @Test
