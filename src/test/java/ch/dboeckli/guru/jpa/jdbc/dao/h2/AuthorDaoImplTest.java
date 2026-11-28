@@ -88,4 +88,9 @@ class AuthorDaoImplTest {
         assertThat(deletedAuthor).isNull();
     }
 
+    @Test
+    void findAuthorByNameUnknownReturnsNull() {
+        assertThat(authorDao.findAuthorByName("Nobody", "Unknown")).isNull();
+    }
+
 }
