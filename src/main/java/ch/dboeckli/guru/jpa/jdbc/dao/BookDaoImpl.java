@@ -26,7 +26,8 @@ public class BookDaoImpl implements BookDao {
         ResultSet resultSet = null;
         try {
             connection = dataSource.getConnection();
-            statement = connection.prepareStatement("SELECT * FROM book where id = ?");
+            statement = connection
+                .prepareStatement("SELECT id, isbn, publisher, title, author_id FROM book where id = ?");
             statement.setLong(1, id);
             resultSet = statement.executeQuery();
             if (resultSet.next()) {
@@ -50,7 +51,8 @@ public class BookDaoImpl implements BookDao {
         ResultSet resultSet = null;
         try {
             connection = dataSource.getConnection();
-            statement = connection.prepareStatement("SELECT * FROM book where title = ?");
+            statement = connection
+                .prepareStatement("SELECT id, isbn, publisher, title, author_id FROM book where title = ?");
             statement.setString(1, title);
             resultSet = statement.executeQuery();
 

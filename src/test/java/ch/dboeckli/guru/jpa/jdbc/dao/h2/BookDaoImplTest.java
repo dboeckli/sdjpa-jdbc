@@ -1,8 +1,10 @@
 package ch.dboeckli.guru.jpa.jdbc.dao.h2;
 
+import ch.dboeckli.guru.jpa.jdbc.dao.AuthorDao;
 import ch.dboeckli.guru.jpa.jdbc.dao.AuthorDaoImpl;
 import ch.dboeckli.guru.jpa.jdbc.dao.BookDao;
 import ch.dboeckli.guru.jpa.jdbc.dao.BookDaoImpl;
+import ch.dboeckli.guru.jpa.jdbc.domain.Author;
 import ch.dboeckli.guru.jpa.jdbc.domain.Book;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +21,16 @@ class BookDaoImplTest {
 
     @Autowired
     BookDao bookDao;
+
+    @Autowired
+    AuthorDao authorDao;
+
+    private Author createAuthor() {
+        Author author = new Author();
+        author.setFirstName("John");
+        author.setLastName("Doe");
+        return authorDao.createAuthor(author);
+    }
 
     @Test
     void getById() {
@@ -84,6 +96,50 @@ class BookDaoImplTest {
         Book deleted = bookDao.getById(saved.getId());
 
         assertThat(deleted).isNull();
+    }
+
+    @Test
+    void saveNewBookWithAuthorSetsAuthorId() {
+        Author author = createAuthor();
+        Book book = new Book();
+        book.setIsbn("1234");
+        book.setPublisher("Self");
+        book.setTitle("Book with author");
+        book.setAuthorId(author);
+
+        Book saved = bookDao.saveNewBook(book);
+        Book fetched = bookDao.getById(saved.getId());
+
+        assertThat(fetched.getAuthorId()).isNotNull();
+        assertThat(fetched.getAuthorId().getId()).isEqualTo(author.getId());
+    }
+
+    @Test
+    void updateBookWithAuthorKeepsAuthorId() {
+        Author author = createAuthor();
+        Book book = new Book();
+        book.setIsbn("1234");
+        book.setPublisher("Self");
+        book.setTitle("Original");
+        book.setAuthorId(author);
+        Book saved = bookDao.saveNewBook(book);
+
+        saved.setTitle("Updated");
+        bookDao.updateBook(saved);
+
+        Book fetched = bookDao.getById(saved.getId());
+        assertThat(fetched.getTitle()).isEqualTo("Updated");
+        assertThat(fetched.getAuthorId().getId()).isEqualTo(author.getId());
+    }
+
+    @Test
+    void getByIdUnknownReturnsNull() {
+        assertThat(bookDao.getById(-1L)).isNull();
+    }
+
+    @Test
+    void findBookByTitleUnknownReturnsNull() {
+        assertThat(bookDao.findBookByTitle("does-not-exist")).isNull();
     }
 
 }

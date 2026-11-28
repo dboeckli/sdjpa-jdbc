@@ -45,4 +45,25 @@ class BookTest {
         assertEquals(book1.hashCode(), book2.hashCode());
     }
 
+    @Test
+    void testBookEqualsSameInstance() {
+        Book book = new Book("Book 1", "ISBN1", "Publisher 1");
+
+        assertEquals(book, book);
+    }
+
+    @Test
+    void testBookNotEqualsNullAndOtherType() {
+        Book book = new Book("Book 1", "ISBN1", "Publisher 1");
+        book.setId(1L);
+
+        assertNotEquals(book, null);
+        assertNotEquals(book, "not a book");
+    }
+
+    @Test
+    void testBookHashCodeWithNullId() {
+        assertEquals(0, new Book("Book 1", "ISBN1", "Publisher 1").hashCode());
+    }
+
 }

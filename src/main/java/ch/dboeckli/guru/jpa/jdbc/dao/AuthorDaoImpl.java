@@ -25,7 +25,7 @@ public class AuthorDaoImpl implements AuthorDao {
 
         try {
             connection = dataSource.getConnection();
-            statement = connection.prepareStatement("SELECT * FROM author where id = ?");
+            statement = connection.prepareStatement("SELECT id, first_name, last_name FROM author where id = ?");
             statement.setLong(1, id);
             resultSet = statement.executeQuery();
 
@@ -51,7 +51,8 @@ public class AuthorDaoImpl implements AuthorDao {
 
         try {
             connection = dataSource.getConnection();
-            statement = connection.prepareStatement("SELECT * FROM author where first_name = ? and last_name = ?");
+            statement = connection.prepareStatement(
+                    "SELECT id, first_name, last_name FROM author where first_name = ? and last_name = ?");
             statement.setString(1, firstName);
             statement.setString(2, lastName);
             resultSet = statement.executeQuery();
