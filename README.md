@@ -1,5 +1,13 @@
 # Introduction to Spring Data JPA - DAO Pattern
 
+[![Maven Build](https://github.com/dboeckli/sdjpa-jdbc/actions/workflows/maven-build.yml/badge.svg)](https://github.com/dboeckli/sdjpa-jdbc/actions/workflows/maven-build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_sdjpa-jdbc&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=dboeckli_sdjpa-jdbc)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_sdjpa-jdbc&metric=coverage)](https://sonarcloud.io/summary/new_code?id=dboeckli_sdjpa-jdbc)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_sdjpa-jdbc&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_sdjpa-jdbc)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_sdjpa-jdbc&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_sdjpa-jdbc)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_sdjpa-jdbc&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_sdjpa-jdbc)
+
 Spring Boot 4 / Spring Data JPA demo project on Java 25, demonstrating the classic DAO (Data Access
 Object) pattern with plain Spring JDBC and Spring Data JPA repositories against H2 (MySQL-compat mode)
 and MySQL, with schema management via Flyway.
@@ -226,7 +234,7 @@ provides MySQL.
 Allow the kit source (GitHub without cloning):
 
 ```powershell
-sbx settings set kit.allowedSources --% "[\"docker.io/\",\"codeberg.org/dboeckli/\"]"
+sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\",\"codeberg.org/dboeckli/\"]"
 ```
 
 Start a new sandbox:
@@ -256,3 +264,7 @@ The sandbox mounts the repo via filesystem passthrough, which blocks symlinks â€
 (prettier) would fail with `EPERM` unless npm skips bin links. The kit sets `npm_config_bin_links=false`
 globally, so no manual export is needed.
 
+## Credits
+
+Many thanks to **John Thompson** ([@springframeworkguru](https://github.com/springframeworkguru), [springframework.guru](https://springframework.guru))
+for his excellent Spring Framework / Spring Data courses on Udemy.
